@@ -6,6 +6,7 @@ Status: phase 0 built. Written against `main` at `bfc9cad41` (0.5.9).
 
 A person installs, updates, disables and removes extensions inside Passenger+, this fork of Passenger, as in Visual Studio,
 VS Code or Rider.
+Passenger+ is for C# developers: extensions serve C# and .NET work, and add no programming languages.
 Creating extensions happens in a separate app, **Passenger Extension Studio**. The IDE gains no authoring tools.
 
 ## What the code gives us today
@@ -14,10 +15,8 @@ Creating extensions happens in a separate app, **Passenger Extension Studio**. T
 |---|---|---|
 | Every action is an `IdeAction` in `ActionRegistry` | `src/Passenger.App/ActionRegistry.cs` | Extension commands plug straight in, and get menus, keys, Find Action and agent access. |
 | Tool windows are added with `Dock.Add` | `src/Passenger.App/Docking/ToolWindow.cs` | A clean registration point. Window ids are kept in saved layouts, so they must stay stable. |
-| VS Code themes and icon themes from Open VSX, read as data only | `src/Passenger.App/Theme/OpenVsx.cs`, `VsCodeThemes.cs` | Download, size check and `.vsix` reading already exist. |
-| Languages are fixed `static readonly` entries; `LanguageService` is a closed enum | `src/Passenger.Languages/Language.cs` | Must become an open registry before an extension can add a language. |
-| Web language servers are a fixed list, `WebServers.All` | `src/Passenger.App/Web/WebServers.cs` | Same: must accept servers at run time. |
-| An LSP client and a DAP protocol library | `src/Passenger.Lsp`, `src/Passenger.Dap` | Reusable for contributed servers. The DAP side needs a check that it can drive an adapter other than Passenger's own. |
+| VS Code themes and icon themes, read as data only | `src/Passenger.App/Theme/OpenVsx.cs`, `VsCodeThemes.cs` | Already there, through the theme explorer and Add from File. |
+| Live templates, and `dotnet new` templates | `src/Passenger.App/CSharp`, `src/Passenger.App/Templates` | What an extension's snippets and file templates join. |
 | Child processes, workspace trust, state, localized words | `ChildProcesses`, `WorkspaceTrust`, `StateDocument`, `.resx` | Extensions must go through all four. |
 
 Before phase 0 there was no plugin loader and no stable public API. Many types are `public`, but nothing promises they
@@ -45,15 +44,17 @@ lists, tables, forms and Markdown that Passenger draws in its own style, or use 
 A separate process is **not a sandbox**. An extension runs with the person's own rights. Manifest permissions limit
 what it can ask of the IDE, not what it can do to the machine, and the install dialog must say so.
 
-### 2. Declarative first
+### 2. Content first
 
-Most of the value needs no code: themes, grammars, snippets, file templates, language servers. These are read as data,
-which is safe and cheap.
+Snippets, file templates, themes and icons need no code. They are read as data, which is safe and cheap.
 
-### 3. No compatibility with other IDEs' extensions
+### 3. No new languages, and VS Code data only
 
-VS Code, Visual Studio and Rider extensions are not supported. Passenger+ has its own format and, later, its own
-marketplace. (The theme explorer and Add from File, which Passenger already has, still read VS Code themes.)
+Extensions add no programming languages, grammars or language servers. Analyzers and refactorings for C# already come
+as NuGet packages, so extensions don't repeat them.
+
+VS Code compatibility stops at data: color and icon themes, and C# and XAML snippets. No VS Code extension code runs,
+and Visual Studio and Rider extensions are not supported. Passenger+ has its own format and, later, its own marketplace.
 
 ### 4. Keep the fork mergeable
 
@@ -72,17 +73,15 @@ A `.pext` file is a zip with `passenger-extension.json` at its root.
   "publisher": "aryacodelabs",
   "engines": { "passenger": ">=0.6.0", "api": "1" },
   "main": "bin/Hello.dll",
-  "activation": ["onCommand:hello.say", "onLanguage:toml"],
+  "activation": ["onCommand:hello.say"],
   "permissions": ["workspace.read", "editor.write"],
   "contributes": {
     "commands": [{ "id": "hello.say", "title": "Say Hello", "menu": "Tools" }],
-    "languages": [],
-    "grammars": [],
     "snippets": [],
     "themes": [],
+    "codeColours": [],
     "fileTemplates": [],
-    "languageServers": [],
-    "debugAdapters": [],
+    "iconThemes": [],
     "toolWindows": [],
     "settings": []
   }
@@ -100,10 +99,10 @@ Extensions are written in C# only; other languages are later scope.
 |---|---|---|
 | The installer | Public, this fork: `src/Passenger.App/Extensions/` | Reading a `.pext`, install, turn on or off, uninstall, the Extensions page. It depends on nothing private. |
 | `Passenger.Extensions` | Private repository | Creating extensions: validation and packing for authors. |
-| `Passenger.Extensibility` | Private repository | The SDK an extension compiles against (phase 3). |
-| `Passenger.ExtensionHost` | Private repository | Loads one extension and speaks the protocol (phase 3). |
+| `Passenger.Extensibility` | Private repository | The SDK an extension compiles against (phase 2). |
+| `Passenger.ExtensionHost` | Private repository | Loads one extension and speaks the protocol (phase 2). |
 
-Phase 3 has to settle how the public IDE starts a private host: the protocol is public, and the IDE must build and run
+Phase 2 has to settle how the public IDE starts a private host: the protocol is public, and the IDE must build and run
 without the host.
 
 ## What phase 0 does
@@ -122,9 +121,9 @@ A separate Avalonia app in the private repository, built on `Passenger.Extension
 
 It does:
 
-- New extension from a template (theme, language, language server, command, tool window)
+- New extension from a template (theme, snippets, command, tool window)
 - A form-based manifest editor with live validation
-- Previews for themes, grammars and snippets
+- Previews for themes and snippets
 - Run and debug in an isolated Passenger (`--extension-dev <folder>` with its own `PASSENGER_SETTINGS`)
 - Package to `.pext`, and publish
 
@@ -138,32 +137,31 @@ The IDE needs two small things for the Studio: the `--extension-dev` flag and an
 | Phase | Size | Delivers | Done when |
 |---|---|---|---|
 | 0. Foundations (built) | M | Manifest, `.pext`, install from file, enable, disable, uninstall, Extensions page | A theme packaged as `.pext` installs, applies, survives a restart and uninstalls cleanly. |
-| 1. Declarative | M to L | Open language registry; grammars, snippets, file templates, themes, icons | A TOML-like sample language colors and offers snippets with no code. |
-| 2. Servers | M | Contributed language servers and debug adapters | A sample language shows diagnostics and completion from its server. |
-| 3. Code extensions | L | Host process, SDK, commands, menus, keys, settings, editor and workspace API | A sample command edits the open file as one undo step; killing its host leaves the IDE running. |
-| 4. UI | L | Declarative tool windows and web views | A sample tool window follows the theme and keeps its place after a restart. |
-| 5. Marketplace | M | A static JSON index in a Git repository, signed packages, updates | A published update is offered, verified and installed. |
-| Studio | L | CLI after phase 0, app after phase 1, debugging after phase 3 | A new person creates, tests and installs an extension using only the Studio and an editor. |
+| 1. Content | S to M | C# and XAML snippets and live templates, file templates, icon themes | A pack of snippets and a file template work after installing, with no code. |
+| 2. Code extensions | L | Host process, SDK, commands, menus, keys, settings, editor and solution API | A sample command edits the open file as one undo step; killing its host leaves the IDE running. |
+| 3. Tool windows | L | Declarative tool windows and web views | A sample tool window follows the theme and keeps its place after a restart. |
+| 4. Marketplace | M | A static JSON index in a Git repository, signed packages, updates | A published update is offered, verified and installed. |
+| Studio | L | CLI after phase 0, app after phase 1, debugging after phase 2 | A new person creates, tests and installs an extension using only the Studio and an editor. |
 
 Sizes are relative, not time estimates.
 
 ## Rules of this repository the work must respect
 
 - Every program is started through `ChildProcesses`.
-- Extension code runs only after the person allows that extension; folder-provided servers also need folder trust.
+- Extension code runs only after the person allows that extension.
 - Agents cannot install or allow an extension; only the person can.
 - Secrets never go on a command line.
 - Words come from `.resx`, colors from theme tokens, and each action is an `IdeAction`.
 - **"No link to or download of software Passenger doesn't make"** (`CLAUDE.md`, held by `RefusalsTests`) conflicts with
-  a marketplace of other people's code. Phase 5 needs that rule changed in the fork, explicitly and narrowly.
+  a marketplace of other people's code. Phase 4 needs that rule changed in the fork, explicitly and narrowly.
 
 ## Risks
 
 - **Upstream may build its own extension system**, which would leave two incompatible ones. A title search of its issues
   found no such plan. Asking the maintainer first is cheap. Upstream takes pull requests only for `help wanted` issues.
-- **A public API is a promise.** Keep phase 3's surface small and versioned.
+- **A public API is a promise.** Keep phase 2's surface small and versioned.
 - **Supply chain.** A marketplace needs publisher identity, signatures and a way to block a bad version.
-- **Memory.** One .NET process per extension adds up. Activate only on demand, and measure in phase 3.
+- **Memory.** One .NET process per extension adds up. Activate only on demand, and measure in phase 2.
 
 ## Later
 
