@@ -169,6 +169,7 @@ public sealed record ReportFacts(string Version, string System, string Processor
             { Kind: ThemeSourceKind.BuiltIn } => "carried",
             { Kind: ThemeSourceKind.Added } => "added from a file",
             { Kind: ThemeSourceKind.OpenVsx } => "Open VSX",
+            { Kind: ThemeSourceKind.Extension } => "from an extension",
             { Kind: ThemeSourceKind.Folder } => "from a folder",
             { Kind: ThemeSourceKind.Web } => "from a web address",
             var source when source == ThemeSource.Repository => ThemeSource.RepositoryName,

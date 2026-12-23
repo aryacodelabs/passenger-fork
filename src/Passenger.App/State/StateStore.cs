@@ -60,6 +60,7 @@ public sealed class StateStore
         LiveTree = documents.Of<Passenger.App.LiveTree.LiveTreeState>("liveTree.json");
         Banners = documents.Of<BannersState>("banners.json", formerly: Path.Combine(root, "dotnet.json"));
         Trust = documents.Of<TrustState>("trust.json");
+        Extensions = documents.Of<Passenger.App.Extensions.ExtensionsState>("extensions.json");
         Templates = documents.Of<Passenger.App.Templates.RecentTemplatesState>(TemplatesFile);
         NewSolution = documents.Of<Passenger.App.Templates.RepositoryChoices>(NewSolutionFile);
         FirstTimeAnswers = documents.Of<Settings.FirstTimeAnswersState>("firstTimeAnswers.json");
@@ -216,6 +217,9 @@ public sealed class StateStore
 
     /// <summary>What the person hid of the banners over the window's middle, each by what it said.</summary>
     public StateDocument<BannersState> Banners { get; }
+
+    /// <summary>The extensions the person installed.</summary>
+    public StateDocument<Passenger.App.Extensions.ExtensionsState> Extensions { get; }
 
     /// <summary>The folders the person trusted, and those they opened without trusting.</summary>
     public StateDocument<TrustState> Trust { get; }

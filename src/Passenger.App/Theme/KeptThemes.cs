@@ -84,6 +84,24 @@ public static class KeptThemes
         }
     }
 
+    /// <summary>Removes everything kept from a source; why not where it cannot be removed.</summary>
+    public static Words? Forget(ThemeSource source)
+    {
+        string folder = Path.Combine(Folder, source.KeptFolder);
+        try
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            return null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return ThemeWords.NotKept(source.Name, folder, RefusedException.Of(error));
+        }
+    }
+
     /// <summary>The folder a theme's VS Code base is kept in beside its file: the extension's manifest and the theme's files at
     /// their paths in the extension, or a base named as a file beside the theme's and the files it includes at their paths
     /// there, so none meets the theme's own file.</summary>

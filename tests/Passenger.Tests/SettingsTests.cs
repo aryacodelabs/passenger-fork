@@ -927,7 +927,7 @@ public sealed class SettingsTests : IDisposable
             Assert.True(dialog.RowsMade == dialog.Shown.Count, $"Opening Settings made {dialog.RowsMade} rows where its first page shows {dialog.Shown.Count}: "
                 + "every page's rows, the Keymap page's hundreds among them, are made as it opens");
             string[] top = ["Appearance", "Accessibility", "General", "Keymap", "Editor", "Explorer", "Terminal", "Version Control", "Build, Run and Debug",
-                "Languages and Frameworks", "Agents"];
+                "Languages and Frameworks", "Agents", "Extensions"];
             Assert.Equal(top, dialog.Listed);
             Assert.Equal("Settings | Editor | Code Style | GDScript", SettingsDialog.PlaceOfPage(SettingsDialog.GDScriptCodeStylePage));
             // A page with no rows of its own lists those under it, each saying what it is for.

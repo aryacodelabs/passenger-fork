@@ -198,6 +198,7 @@
     <Compile Include="../../src/Passenger.App/Theme/ThemeImages.cs" Link="App/ThemeImages.cs" />
     <Compile Include="../../src/Passenger.App/Theme/ThemeJson.cs" Link="App/ThemeJson.cs" />
     <Compile Include="../../src/Passenger.App/Theme/ThemeSources.cs" Link="App/ThemeSources.cs" />
+    <Compile Include="../../src/Passenger.App/Extensions/ExtensionIds.cs" Link="App/ExtensionIds.cs" />
     <Compile Include="../../src/Passenger.App/Theme/ThemeColours.cs" Link="App/ThemeColours.cs" />
     <Compile Include="../../src/Passenger.App/Theme/ContrastAsked.cs" Link="App/ContrastAsked.cs" />
     <Compile Include="../../src/Passenger.App/Theme/ThemePalettes.cs" Link="App/ThemePalettes.cs" />
