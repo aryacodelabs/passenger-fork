@@ -1,6 +1,6 @@
 # Extensions for Passenger+: design plan
 
-Status: phase 0 built. Written against `main` at `bfc9cad41` (0.5.9).
+Status: phases 0 and 1 built (XAML snippets excepted). Written against `main` at `bfc9cad41` (0.5.9).
 
 ## Goal
 
@@ -105,15 +105,26 @@ Extensions are written in C# only; other languages are later scope.
 Phase 2 has to settle how the public IDE starts a private host: the protocol is public, and the IDE must build and run
 without the host.
 
-## What phase 0 does
+## What is built
 
-- A package is a zip, `<anything>.pext`, with `passenger-extension.json` at its root.
-- It may contribute `themes` and `codeColours`, each `{"path": "…"}` to a Passenger theme file in the zip. A package with
-  `main` or any other contribution is refused.
+- A package is a zip, `<anything>.pext`, with `passenger-extension.json` at its root. One with `main`, or any
+  contribution not listed here, is refused.
 - Settings › Extensions installs from a file (asking first), turns extensions on or off and uninstalls, at once. Only the
   person can, never an agent.
-- Each extension's themes are kept as a theme source of their own, and offered beside the others in Appearance.
 
+| `contributes` | Each entry | What it does |
+|---|---|---|
+| `themes`, `codeColours` | `{"path"}`: a Passenger theme file | Offered in Appearance, as a source of the extension's own. |
+| `snippets` | `{"language": "csharp", "path"}`: a VS Code snippet file | Live templates: the prefix and Tab, or completion. One using `$TM_SELECTED_TEXT` is offered by Surround With too. |
+| `fileTemplates` | `{"name", "path", "declaresType"}`: a text file | Listed in New Item. `$name$` and `$namespace$` are filled in; the file's extension is the made file's. |
+| `iconThemes` | `{"id", "label", "path"}`, as a VS Code extension's manifest names them | Chosen under **File icons** on the Extensions page, over the color theme's own icons. |
+
+A snippet may be typed anywhere unless its entry says where: `"passenger.contexts": ["statement", "member", "type"]`.
+A shortcut Passenger or the person already uses stays theirs.
+
+**Not built:** XAML snippets (Passenger types XAML templates only through Surround With, so this needs its own expansion),
+and taking snippets or icons straight from a `.vsix`. Another Passenger process already open sees a change only after a
+restart.
 ## Extension Studio
 
 A separate Avalonia app in the private repository, built on `Passenger.Extensions` and
@@ -137,7 +148,7 @@ The IDE needs two small things for the Studio: the `--extension-dev` flag and an
 | Phase | Size | Delivers | Done when |
 |---|---|---|---|
 | 0. Foundations (built) | M | Manifest, `.pext`, install from file, enable, disable, uninstall, Extensions page | A theme packaged as `.pext` installs, applies, survives a restart and uninstalls cleanly. |
-| 1. Content | S to M | C# and XAML snippets and live templates, file templates, icon themes | A pack of snippets and a file template work after installing, with no code. |
+| 1. Content (built) | S to M | C# snippets and live templates, file templates, icon themes (XAML snippets still to do) | A pack of snippets and a file template work after installing, with no code. |
 | 2. Code extensions | L | Host process, SDK, commands, menus, keys, settings, editor and solution API | A sample command edits the open file as one undo step; killing its host leaves the IDE running. |
 | 3. Tool windows | L | Declarative tool windows and web views | A sample tool window follows the theme and keeps its place after a restart. |
 | 4. Marketplace | M | A static JSON index in a Git repository, signed packages, updates | A published update is offered, verified and installed. |

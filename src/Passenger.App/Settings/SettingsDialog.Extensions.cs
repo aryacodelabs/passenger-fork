@@ -20,6 +20,14 @@ public sealed partial class SettingsDialog
     /// <summary>Why the last install, or uninstall, did not happen.</summary>
     public TextBlock ExtensionProblem { get; } = new WrappingWords { IsVisible = false };
 
+    /// <summary>Which file icon theme draws files and folders: the theme's own, or one of an extension that is on.</summary>
+    public ComboBox FileIconsBox { get; } = new FormDropDown();
+
+    /// <summary>The keys <see cref="FileIconsBox"/> lists after the theme's own, in its order.</summary>
+    private List<string> iconKeys = [];
+
+    private bool fillingIcons;
+
     /// <summary>The installed extensions; null where the window keeps no state.</summary>
     private readonly ExtensionLibrary? extensions;
 
@@ -30,11 +38,14 @@ public sealed partial class SettingsDialog
             return;
         }
         Extensions.Set(extensions.Installed);
+        FillFileIcons();
+        ShownWords.Set(FileIconsBox, Avalonia.Automation.AutomationProperties.NameProperty, ExtensionWords.FileIcons);
+        FileIconsBox.SelectionChanged += (_, _) => ChooseFileIcons();
         Extensions.EnabledAsked += SetExtensionEnabled;
         Extensions.UninstallAsked += UninstallExtension;
         InstallExtensionButton.Click += (_, _) => IdeErrors.Observe(PickExtensionAsync());
         Add(ExtensionsPage, ExtensionWords.InstalledLabel,
-            new StackPanel { Spacing = Gaps.Small, MaxWidth = OptionRow.EditorWidth, Children = { Extensions, InstallExtensionButton, ExtensionProblem } },
+            new StackPanel { Spacing = Gaps.Small, MaxWidth = OptionRow.EditorWidth, Children = { Extensions, InstallExtensionButton, ExtensionProblem, new TextBlock { [ShownWords.TextProperty] = ExtensionWords.FileIcons }, FileIconsBox } },
             ExtensionWords.Keywords, ExtensionWords.Note);
     }
 
@@ -116,10 +127,37 @@ public sealed partial class SettingsDialog
     private async Task ExtensionsMovedAsync(ThemeSource source)
     {
         Extensions.Set(extensions!.Installed);
+        FillFileIcons();
         Themes.Reload();
         await ThemeListing.LookKeptAsync([source]);
         ThemePicker.Refill();
         SchemePicker.Refill();
+    }
+
+    private void FillFileIcons()
+    {
+        fillingIcons = true;
+        (string Key, string Label)[] offered = [.. extensions!.Installed.Where(e => e.Value.Enabled)
+            .SelectMany(e => e.Value.IconThemes.Select(t => (ExtensionsState.IconsKey(e.Key, t.Id), t.Label)))
+            .OrderBy(o => o.Label, Collation.Shown)];
+        iconKeys = [.. offered.Select(o => o.Key)];
+        FileIconsBox.ItemsSource = (object[])[.. DropDown.Choices([ExtensionWords.ThemesOwnIcons, .. offered.Select(o => Words.Verbatim(o.Label))])];
+        FileIconsBox.SelectedIndex = extensions.FileIcons is { } chosen ? iconKeys.IndexOf(chosen) + 1 : 0;
+        fillingIcons = false;
+    }
+
+    private void ChooseFileIcons()
+    {
+        if (extensions is null || fillingIcons || FileIconsBox.SelectedIndex < 0)
+        {
+            return;
+        }
+        if (AgentAsks.PersonsAlone(ExtensionWords.PersonsAlone))
+        {
+            FillFileIcons();
+            return;
+        }
+        extensions.ChooseFileIcons(FileIconsBox.SelectedIndex == 0 ? null : iconKeys[FileIconsBox.SelectedIndex - 1]);
     }
 
     private void SayExtension(Words? why)

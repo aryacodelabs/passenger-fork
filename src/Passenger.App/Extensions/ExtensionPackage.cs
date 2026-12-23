@@ -7,10 +7,15 @@ namespace Passenger.App.Extensions;
 /// <summary>A theme or code colour scheme of a package, read and ready to keep, with the pictures it names.</summary>
 public sealed record PackagedTheme(string Name, bool Code, byte[] Bytes, IReadOnlyDictionary<string, byte[]> Images);
 
+/// <summary>A file icon theme of a package: what the manifest calls it, where its JSON is, and that JSON with every SVG it
+/// draws.</summary>
+public sealed record PackagedIconTheme(string Id, string Label, string Path, IReadOnlyDictionary<string, byte[]> Files);
+
 /// <summary>A <c>.pext</c> file read whole: a zip with <see cref="ManifestName"/> at its root and the files it names. It is
 /// read as data alone, nothing in it run; a package that needs more than this build does is refused, never half taken.</summary>
 public sealed record ExtensionPackage(string Id, string Name, string Version, string Publisher, string Description,
-    IReadOnlyList<PackagedTheme> Themes)
+    IReadOnlyList<PackagedTheme> Themes, IReadOnlyList<ExtensionSnippet> Snippets, IReadOnlyList<ExtensionFileTemplate> FileTemplates,
+    IReadOnlyList<PackagedIconTheme> IconThemes)
 {
     public const string ManifestName = "passenger-extension.json";
 
@@ -79,7 +84,7 @@ public sealed record ExtensionPackage(string Id, string Name, string Version, st
         }
         // Code and every other kind of contribution wait for a later Passenger.
         IReadOnlyList<JsonProperty> contributes = JsonMembers.Properties(root, "contributes");
-        if (JsonMembers.Value(root, "main") is not null || contributes.Any(c => c.Name is not ("themes" or "codeColours")))
+        if (JsonMembers.Value(root, "main") is not null || contributes.Any(c => c.Name is not ("themes" or "codeColours" or "snippets" or "fileTemplates" or "iconThemes")))
         {
             return (null, ExtensionWords.NotSupportedYet(name));
         }
@@ -100,8 +105,110 @@ public sealed record ExtensionPackage(string Id, string Name, string Version, st
                 themes.Add(theme);
             }
         }
-        return themes.Count == 0 ? (null, ExtensionWords.NothingIn(name))
-            : (new ExtensionPackage(id, name, version!, publisher, JsonMembers.Text(root, "description") ?? string.Empty, themes), null);
+        (List<ExtensionSnippet>? snippets, Words? unsnipped) = ReadSnippets(file, name, root, zip);
+        if (snippets is null)
+        {
+            return (null, unsnipped);
+        }
+        (List<ExtensionFileTemplate>? templates, Words? untemplated) = await ReadFileTemplatesAsync(file, root, zip);
+        if (templates is null)
+        {
+            return (null, untemplated);
+        }
+        (List<PackagedIconTheme>? icons, Words? uniconed) = ReadIconThemes(file, root, zip);
+        if (icons is null)
+        {
+            return (null, uniconed);
+        }
+        return themes.Count + snippets.Count + templates.Count + icons.Count == 0 ? (null, ExtensionWords.NothingIn(name))
+            : (new ExtensionPackage(id, name, version!, publisher, JsonMembers.Text(root, "description") ?? string.Empty, themes, snippets, templates, icons), null);
+    }
+
+    /// <summary>The snippets of every file the manifest names: C#'s alone, Passenger typing no other language's by an
+    /// abbreviation.</summary>
+    private static (List<ExtensionSnippet>?, Words?) ReadSnippets(string file, string name, JsonElement root, ZipEntries zip)
+    {
+        List<ExtensionSnippet> snippets = [];
+        foreach (JsonElement item in JsonMembers.Items(JsonMembers.Object(root, "contributes"), "snippets"))
+        {
+            if (JsonMembers.Text(item, "language") is not "csharp")
+            {
+                return (null, ExtensionWords.NotSupportedYet(name));
+            }
+            string? path = JsonMembers.Text(item, "path");
+            if (path is null || zip.Entry(path) is not { } entry)
+            {
+                return (null, ExtensionWords.LacksFile(file: file, path: path ?? string.Empty));
+            }
+            using JsonDocument json = JsonDocument.Parse(entry.Bytes(ZipEntries.MostManifest),
+                new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            if (SnippetFiles.Read(json.RootElement) is not { } read)
+            {
+                return (null, ExtensionWords.BadSnippets(file: file, path: path));
+            }
+            snippets.AddRange(read);
+        }
+        return snippets.GroupBy(s => s.Abbreviation, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { Key: var twice }
+            ? (null, ExtensionWords.Twice(file: file, name: twice))
+            : (snippets, null);
+    }
+
+    private static async Task<(List<ExtensionFileTemplate>?, Words?)> ReadFileTemplatesAsync(string file, JsonElement root, ZipEntries zip)
+    {
+        List<ExtensionFileTemplate> templates = [];
+        foreach (JsonElement item in JsonMembers.Items(JsonMembers.Object(root, "contributes"), "fileTemplates"))
+        {
+            string? path = JsonMembers.Text(item, "path");
+            if (path is null || zip.Entry(path) is not { } entry)
+            {
+                return (null, ExtensionWords.LacksFile(file: file, path: path ?? string.Empty));
+            }
+            string? called = JsonMembers.Text(item, "name");
+            string extension = Path.GetExtension(path);
+            if (string.IsNullOrWhiteSpace(called) || called.Any(char.IsControl) || extension.Length < 2 || !extension[1..].All(char.IsAsciiLetterOrDigit))
+            {
+                return (null, ExtensionWords.BadFileTemplate(file: file, path: path));
+            }
+            if (templates.Any(t => t.Name == called))
+            {
+                return (null, ExtensionWords.Twice(file: file, name: called));
+            }
+            using StreamReader reader = new(new MemoryStream(entry.Bytes(ZipEntries.MostManifest)));
+            templates.Add(new ExtensionFileTemplate(called, extension, await reader.ReadToEndAsync(),
+                JsonMembers.Value(item, "declaresType") is { ValueKind: JsonValueKind.True }));
+        }
+        return (templates, null);
+    }
+
+    /// <summary>The file icon themes the manifest contributes, as a VS Code extension's manifest names them, read as one is.</summary>
+    private static (List<PackagedIconTheme>?, Words?) ReadIconThemes(string file, JsonElement root, ZipEntries zip)
+    {
+        (byte[]?, Words?) Read(string path) => zip.Entry(path) is { } entry ? (entry.Bytes(ThemeFiles.MostBytes), null)
+            : (null, ExtensionWords.LacksFile(file: file, path: path));
+
+        List<PackagedIconTheme> themes = [];
+        List<Words> problems = [];
+        foreach (VsCodeIconContribution contributed in VsCodeIconThemes.Contributed(Words.Verbatim(file), root, problems))
+        {
+            (byte[]? json, Words? missing) = Read(contributed.Path);
+            if (json is null)
+            {
+                return (null, missing);
+            }
+            ThemeRead<VsCodeIconTheme> read = VsCodeIconThemes.ReadTheme(contributed.Path, contributed.Label, json);
+            if (read.Read is not { } theme)
+            {
+                return (null, read.Refused);
+            }
+            if (themes.Any(t => t.Id == contributed.Id))
+            {
+                return (null, ExtensionWords.Twice(file: file, name: contributed.Label));
+            }
+            (Dictionary<string, byte[]> svgs, _) = VsCodeIconThemes.Svgs(theme, Read);
+            svgs[contributed.Path] = json;
+            themes.Add(new PackagedIconTheme(contributed.Id, contributed.Label, contributed.Path, svgs));
+        }
+        return problems.Count > 0 ? (null, problems[0]) : (themes, null);
     }
 
     private static async Task<(PackagedTheme?, Words?)> ThemeAsync(string file, ZipEntries zip, string? path, bool code,

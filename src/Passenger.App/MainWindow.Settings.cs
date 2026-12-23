@@ -65,6 +65,7 @@ public partial class MainWindow
             return;
         }
         keepsSettings = true;
+        Extensions.ExtensionContent.Use(Store().Extensions.Value);
         Take(kept);
     }
 

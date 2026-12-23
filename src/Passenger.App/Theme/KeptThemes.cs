@@ -84,6 +84,42 @@ public static class KeptThemes
         }
     }
 
+    /// <summary>A file kept for a source that is no theme's, by its path, or null where it is not kept or cannot be read.</summary>
+    public static byte[]? KeptFile(ThemeSource source, string path)
+    {
+        string file = Path.Combine(Folder, source.KeptFolder, path.Replace('/', Path.DirectorySeparatorChar));
+        try
+        {
+            return File.Exists(file) && new FileInfo(file).Length <= ThemeFiles.MostBytes ? File.ReadAllBytes(file) : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            IdeErrors.Write($"Themes: the kept {file} could not be read: {error.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Keeps files of a source that are no theme's, each at its path, checked already to stay inside; why not where
+    /// one cannot be written.</summary>
+    public static Words? KeepFiles(ThemeSource source, IReadOnlyDictionary<string, byte[]> files)
+    {
+        string folder = Path.Combine(Folder, source.KeptFolder);
+        try
+        {
+            foreach ((string path, byte[] bytes) in files)
+            {
+                string file = Path.Combine(folder, path.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                AtomicFile.Write(file, bytes);
+            }
+            return null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return ThemeWords.NotKept(source.Name, folder, RefusedException.Of(error));
+        }
+    }
+
     /// <summary>Removes everything kept from a source; why not where it cannot be removed.</summary>
     public static Words? Forget(ThemeSource source)
     {

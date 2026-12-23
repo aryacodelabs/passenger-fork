@@ -30,8 +30,22 @@ public sealed class ExtensionLibrary(StateDocument<ExtensionsState> kept)
                 return unkept;
             }
         }
+        foreach (PackagedIconTheme icons in package.IconThemes)
+        {
+            if (KeptThemes.KeepFiles(source, icons.Files) is { } unkept)
+            {
+                KeptThemes.Forget(source);
+                Drop(package.Id);
+                return unkept;
+            }
+        }
         Put(package.Id, new InstalledExtension(package.Name, package.Version, package.Publisher, package.Description, true,
-            [.. package.Themes.Where(t => !t.Code).Select(t => t.Name)], [.. package.Themes.Where(t => t.Code).Select(t => t.Name)]));
+            [.. package.Themes.Where(t => !t.Code).Select(t => t.Name)], [.. package.Themes.Where(t => t.Code).Select(t => t.Name)])
+        {
+            Snippets = package.Snippets,
+            FileTemplates = package.FileTemplates,
+            IconThemes = [.. package.IconThemes.Select(i => new ExtensionIconTheme(i.Id, i.Label, i.Path))],
+        });
         return null;
     }
 
@@ -55,8 +69,22 @@ public sealed class ExtensionLibrary(StateDocument<ExtensionsState> kept)
     }
 
     private void Put(string id, InstalledExtension extension) =>
-        kept.Set(kept.Value with { Installed = new Dictionary<string, InstalledExtension>(Installed, StringComparer.Ordinal) { [id] = extension } });
+        Keep(new Dictionary<string, InstalledExtension>(Installed, StringComparer.Ordinal) { [id] = extension });
 
-    private void Drop(string id) =>
-        kept.Set(kept.Value with { Installed = Installed.Where(e => e.Key != id).ToDictionary(StringComparer.Ordinal) });
+    private void Drop(string id) => Keep(Installed.Where(e => e.Key != id).ToDictionary(StringComparer.Ordinal));
+
+    private void Keep(Dictionary<string, InstalledExtension> installed)
+    {
+        kept.Set(kept.Value with { Installed = installed });
+        ExtensionContent.Use(kept.Value);
+    }
+
+    public string? FileIcons => kept.Value.FileIcons;
+
+    /// <summary>Chooses an extension's file icon theme by <see cref="ExtensionsState.IconsKey"/>, or the theme's own.</summary>
+    public void ChooseFileIcons(string? key)
+    {
+        kept.Set(kept.Value with { FileIcons = key });
+        ExtensionContent.Use(kept.Value);
+    }
 }

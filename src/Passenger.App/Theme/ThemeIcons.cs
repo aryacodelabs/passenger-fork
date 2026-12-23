@@ -50,6 +50,15 @@ public static class ThemeIcons
         return laid;
     }
 
+    /// <summary>A file icon theme chosen apart from the theme, as resources laid over the theme's own.</summary>
+    public static ResourceDictionary Dictionary(VsCodeIconTheme icons, Func<string, byte[]?> svg)
+    {
+        ResourceDictionary laid = [];
+        laid.ThemeDictionaries[ThemeVariant.Dark] = new ResourceDictionary { [IconThemeIcons.Key] = new IconThemeIcons(icons, svg, true) };
+        laid.ThemeDictionaries[ThemeVariant.Light] = new ResourceDictionary { [IconThemeIcons.Key] = new IconThemeIcons(icons, svg, false) };
+        return laid;
+    }
+
     /// <summary>A theme's icon by the path of its SVG, read through <paramref name="read"/> once into <paramref name="made"/>
     /// however many keys it stands for: null, logged, where it is not kept beside the theme or is no SVG.</summary>
     internal static IconPicture? Picture(string theme, string path, Func<string, byte[]?> read, Dictionary<string, IconPicture?> made)

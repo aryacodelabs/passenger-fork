@@ -136,4 +136,20 @@
     <value>The theme {name} came with an extension that is no longer installed.</value>
     <comment>{name} the theme's name.</comment>
   </data>
+  <data name="BadSnippets" xml:space="preserve">
+    <value>{file} has a snippet file that can't be read: {path}</value>
+    <comment>Why a package is not installed. {file} is the package's file name, {path} a file inside it.</comment>
+  </data>
+  <data name="BadFileTemplate" xml:space="preserve">
+    <value>{file} has a file template without a name or a file extension: {path}</value>
+    <comment>Why a package is not installed. {file} is the package's file name, {path} a file inside it.</comment>
+  </data>
+  <data name="FileIcons" xml:space="preserve">
+    <value>File icons</value>
+    <comment>Label of the drop-down on the Extensions page choosing which icons files and folders are drawn with.</comment>
+  </data>
+  <data name="ThemesOwnIcons" xml:space="preserve">
+    <value>The theme's own</value>
+    <comment>The File icons drop-down's first choice: the icons of the color theme in force.</comment>
+  </data>
 </root>
