@@ -282,7 +282,8 @@ public partial class MainWindow
     {
         SettingsDialog dialog = new(settings, actions!, (from, to) => settingsStore.Apply(from, to), Mcp.AgentSetup.Here(Folder, settings.TerminalShell), settingsStore.BeginPreview(),
             session.EditorConfigs, keepsWorkspace ? new TrustAnswers(Store().Trust.Value, ApplyTrust) : null, Questions, Connector,
-            (VimMappingsPath, () => IdeErrors.Observe(OpenVimrcAsync())), AllowedToolsForSettings());
+            (VimMappingsPath, () => IdeErrors.Observe(OpenVimrcAsync())), AllowedToolsForSettings(),
+            keepsWorkspace ? new Extensions.ExtensionLibrary(Store().Extensions) : null);
         IdeErrors.Observe(dialog.ShowDialog(this));
         return dialog;
     }

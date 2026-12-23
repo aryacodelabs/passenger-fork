@@ -313,6 +313,7 @@ public static class Themes
             why = file?.Base is { Id: not null } || file?.IconThemes.Any(i => i.Id is not null) == true
                 ? await Passenger.Core.BackgroundWork.Run(async () => await VsCodeBases.KeepAsync(source, code, theme.Name, file, CancellationToken.None)
                     ?? await VsCodeIconSets.KeepAsync(source, code, theme.Name, file, CancellationToken.None))
+                : source.Kind == ThemeSourceKind.Extension ? Extensions.ExtensionWords.ThemeGone(theme.Name)
                 : source.Kind is ThemeSourceKind.BuiltIn or ThemeSourceKind.Added or ThemeSourceKind.OpenVsx
                 ? source.Kind == ThemeSourceKind.OpenVsx ? ThemeWords.NoLongerKeptChoose(theme.Name, Settings.SettingsDialog.PlaceOf(Settings.SettingsDialog.Appearance))
                     : ThemeWords.NoLongerKeptAdd(theme.Name, Settings.SettingsDialog.PlaceOf(Settings.SettingsDialog.Appearance))

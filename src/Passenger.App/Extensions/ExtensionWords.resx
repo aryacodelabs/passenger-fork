@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Page" xml:space="preserve">
+    <value>Extensions</value>
+    <comment>A page of Settings, and its name in the tree.</comment>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>Install extensions, turn them on or off and uninstall them.</value>
+    <comment>What Settings says the Extensions page is for.</comment>
+  </data>
+  <data name="NameColumn" xml:space="preserve">
+    <value>Extension</value>
+    <comment>Column title in Settings' table of installed extensions.</comment>
+  </data>
+  <data name="EnabledColumn" xml:space="preserve">
+    <value>Enabled</value>
+    <comment>Column title in Settings' table of installed extensions, over each one's checkbox.</comment>
+  </data>
+  <data name="Named" xml:space="preserve">
+    <value>{name} {version} by {publisher}</value>
+    <comment>A row of the installed extensions: {name} the extension's name, {version} its version, {publisher} who made it.</comment>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Enable {name}</value>
+    <comment>What a screen reader hears of an extension's checkbox: {name} the extension's name.</comment>
+  </data>
+  <data name="Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+    <comment>Tip of the button that removes an installed extension.</comment>
+  </data>
+  <data name="NoneInstalled" xml:space="preserve">
+    <value>No extensions installed</value>
+    <comment>Said in place of rows while no extension is installed.</comment>
+  </data>
+  <data name="InstalledLabel" xml:space="preserve">
+    <value>Installed extensions</value>
+    <comment>Settings row label: Installed extensions (Extensions page).</comment>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>extensions plugins add-ons install uninstall theme package pext</value>
+    <comment>Words the Settings search finds the Extensions page by.</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Installing, turning on or off and uninstalling take effect at once.</value>
+    <comment>Note under the installed extensions in Settings.</comment>
+  </data>
+  <data name="InstallFromFile" xml:space="preserve">
+    <value>Install from File…</value>
+    <comment>Button on Settings' Extensions page.</comment>
+  </data>
+  <data name="InstallTitle" xml:space="preserve">
+    <value>Install Extension</value>
+    <comment>Title of the file panel and of the question asked before an extension is installed.</comment>
+  </data>
+  <data name="FileType" xml:space="preserve">
+    <value>Passenger extensions</value>
+    <comment>The name of the .pext file type in the file panel.</comment>
+  </data>
+  <data name="InstallAsked" xml:space="preserve">
+    <value>Install {name} {version} by {publisher}? Passenger cannot check who made a package installed from a file.</value>
+    <comment>The question before installing: {name} the extension's name, {version} its version, {publisher} who it says made it.</comment>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Install</value>
+    <comment>Button that agrees to install an extension.</comment>
+  </data>
+  <data name="PersonsAlone" xml:space="preserve">
+    <value>Only the person installs, turns on or off and uninstalls extensions.</value>
+    <comment>Why an agent's input cannot change extensions.</comment>
+  </data>
+  <data name="TooLarge" xml:space="preserve">
+    <value>{file} is larger than an extension may be ({most}).</value>
+    <comment>{file} the package's path, {most} the size limit.</comment>
+  </data>
+  <data name="EntryTooLarge" xml:space="preserve">
+    <value>{file} holds a file larger than Passenger reads from an extension.</value>
+    <comment>{file} the package's path.</comment>
+  </data>
+  <data name="NotAPackage" xml:space="preserve">
+    <value>{file} is not a Passenger extension: it cannot be read.</value>
+    <comment>{file} the package's path.</comment>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>{file} could not be read: {why}</value>
+    <comment>{file} the package's path, {why} the system's reason.</comment>
+  </data>
+  <data name="NoManifest" xml:space="preserve">
+    <value>{file} is not a Passenger extension: it has no {manifest}.</value>
+    <comment>{file} the package's path, {manifest} the file name every extension has.</comment>
+  </data>
+  <data name="BadId" xml:space="preserve">
+    <value>{file} gives no usable id: an extension's id is publisher.name, in lower-case letters, digits and hyphens.</value>
+    <comment>{file} the package's path.</comment>
+  </data>
+  <data name="Incomplete" xml:space="preserve">
+    <value>{file} has a manifest without a name, a publisher or a version Passenger can read.</value>
+    <comment>{file} the package's path.</comment>
+  </data>
+  <data name="NeedsNewer" xml:space="preserve">
+    <value>{name} needs Passenger {version} or newer.</value>
+    <comment>{name} the extension's name, {version} the oldest Passenger it runs in.</comment>
+  </data>
+  <data name="NotSupportedYet" xml:space="preserve">
+    <value>{name} contains more than themes and code color schemes, which this Passenger cannot install yet.</value>
+    <comment>{name} the extension's name.</comment>
+  </data>
+  <data name="NothingIn" xml:space="preserve">
+    <value>{name} contains no theme or code color scheme.</value>
+    <comment>{name} the extension's name.</comment>
+  </data>
+  <data name="Twice" xml:space="preserve">
+    <value>{file} has two themes named {name}.</value>
+    <comment>{file} the package's path, {name} the name both themes give.</comment>
+  </data>
+  <data name="LacksFile" xml:space="preserve">
+    <value>{file} names {path} but does not contain it.</value>
+    <comment>{file} the package's path, {path} the missing file's path inside it.</comment>
+  </data>
+  <data name="VsCodeInTheme" xml:space="preserve">
+    <value>The theme {name} builds on a VS Code theme, which an extension cannot.</value>
+    <comment>{name} the theme's name.</comment>
+  </data>
+  <data name="ThemeGone" xml:space="preserve">
+    <value>The theme {name} came with an extension that is no longer installed.</value>
+    <comment>{name} the theme's name.</comment>
+  </data>
+</root>

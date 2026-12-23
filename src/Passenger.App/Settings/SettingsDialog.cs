@@ -89,6 +89,7 @@ public sealed partial class SettingsDialog : IdeWindow
         (WebPage, LanguagesPage, SettingsWords.WebPage, SettingsWords.WebPageAbout),
         (EslintPage, WebPage, SettingsWords.EslintPage, SettingsWords.EslintPageAbout), (PrettierPage, WebPage, SettingsWords.PrettierPage, SettingsWords.PrettierPageAbout),
         (AgentsPage, null, SettingsWords.AgentsPage, SettingsWords.AgentsPageAbout),
+        (ExtensionsPage, null, Passenger.App.Extensions.ExtensionWords.Page, Passenger.App.Extensions.ExtensionWords.PageAbout),
     ];
 
     /// <summary>Every page, in the tree's order.</summary>
@@ -223,8 +224,10 @@ public sealed partial class SettingsDialog : IdeWindow
     /// <param name="questions">The window's first-time questions, whose answers their rows show and change.</param>
     public SettingsDialog(AppSettings current, ActionRegistry actions, Action<AppSettings, AppSettings> apply, Mcp.AgentSetup? agents = null, SettingsPreview? preview = null,
         FolderEditorConfigs? editorConfigs = null, TrustAnswers? trust = null, FirstTimeQuestions? questions = null, Agents.AgentConnector? connector = null,
-        (string Path, Action Open)? vimrc = null, AllowedAgentTools? allowedTools = null)
+        (string Path, Action Open)? vimrc = null, AllowedAgentTools? allowedTools = null,
+        Passenger.App.Extensions.ExtensionLibrary? extensions = null)
     {
+        this.extensions = extensions;
         this.apply = apply;
         this.allowedTools = allowedTools;
         this.vimrc = vimrc;
@@ -545,8 +548,8 @@ public sealed partial class SettingsDialog : IdeWindow
     /// each after its page's settings, and the pages that are one control.</summary>
     private void AddOptions(Mcp.AgentSetup agents)
     {
-        ThemePicker = new ThemePicker(Declared.Look, () => Working, Change);
-        SchemePicker = new ThemePicker(Declared.ColourScheme, () => Working, Change);
+        ThemePicker = new ThemePicker(Declared.Look, () => Working, Change, () => extensions?.ThemeSources ?? []);
+        SchemePicker = new ThemePicker(Declared.ColourScheme, () => Working, Change, () => extensions?.ThemeSources ?? []);
         Dictionary<Setting, Action> own = new()
         {
             [Declared.Look] = () => Add(Declared.Look, ThemePicker),
@@ -629,6 +632,7 @@ public sealed partial class SettingsDialog : IdeWindow
         {
             Add(question);
         }
+        AddExtensions();
         AddPage(PostfixPage, () => Postfix,
             [SettingsWords.PostfixWords, .. Languages.CSharp.PostfixTemplates.All.SelectMany(t => (Words[])[Words.Verbatim(t.Name), t.Description, Words.Verbatim(t.Example)])]);
         AddPage(LiveTemplatesPage, () => Templates,

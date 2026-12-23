@@ -39,6 +39,7 @@ public sealed class ThemePicker : StackPanel
     private readonly ThemeSetting setting;
     private readonly Func<AppSettings> working;
     private readonly Action<Func<AppSettings, AppSettings>> change;
+    private readonly Func<IEnumerable<ThemeSource>>? fromExtensions;
     private readonly TextBlock reading = new WrappingWords { Classes = { StyleClasses.Muted }, MaxWidth = OptionRow.EditorWidth, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock problems = new WrappingWords { Classes = { StyleClasses.Error }, MaxWidth = OptionRow.EditorWidth, HorizontalAlignment = HorizontalAlignment.Left };
     private bool filling;
@@ -50,10 +51,12 @@ public sealed class ThemePicker : StackPanel
     /// <summary>Whether the list is to be made again once the turn is over.</summary>
     private bool fillAsked;
 
-    public ThemePicker(ThemeSetting setting, Func<AppSettings> working, Action<Func<AppSettings, AppSettings>> change)
+    public ThemePicker(ThemeSetting setting, Func<AppSettings> working, Action<Func<AppSettings, AppSettings>> change,
+        Func<IEnumerable<ThemeSource>>? fromExtensions = null)
     {
         this.setting = setting;
         this.working = working;
+        this.fromExtensions = fromExtensions;
         this.change = change;
         Spacing = Gaps.Tight;
         Box[ShownWords.NameProperty] = setting.Row?.Label;
@@ -275,7 +278,7 @@ public sealed class ThemePicker : StackPanel
         [ThemeSource.Repository, .. working().ThemeSources.Select(s => ThemeSource.Of(s, out _)).OfType<ThemeSource>()];
 
     /// <summary>The sources a theme may be kept from: those listed, the files added and Open VSX.</summary>
-    private IEnumerable<ThemeSource> KeptSources() => Sources().Append(ThemeSource.Added).Append(ThemeSource.OpenVsx);
+    private IEnumerable<ThemeSource> KeptSources() => Sources().Append(ThemeSource.Added).Append(ThemeSource.OpenVsx).Concat(fromExtensions?.Invoke() ?? []);
 
     /// <summary>What is kept from each source looked at again off the window's thread, the list made again as it lands where
     /// anything came, went or changed.</summary>

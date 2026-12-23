@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
+  <file datatype="xml" source-language="en" target-language="pa" original="../ExtensionWords.resx">
+    <body>
+      <trans-unit id="Page">
+        <source>Extensions</source>
+        <target state="new">Extensions</target>
+        <note>A page of Settings, and its name in the tree.</note>
+      </trans-unit>
+      <trans-unit id="PageAbout">
+        <source>Install extensions, turn them on or off and uninstall them.</source>
+        <target state="new">Install extensions, turn them on or off and uninstall them.</target>
+        <note>What Settings says the Extensions page is for.</note>
+      </trans-unit>
+      <trans-unit id="NameColumn">
+        <source>Extension</source>
+        <target state="new">Extension</target>
+        <note>Column title in Settings' table of installed extensions.</note>
+      </trans-unit>
+      <trans-unit id="EnabledColumn">
+        <source>Enabled</source>
+        <target state="new">Enabled</target>
+        <note>Column title in Settings' table of installed extensions, over each one's checkbox.</note>
+      </trans-unit>
+      <trans-unit id="Named">
+        <source>{name} {version} by {publisher}</source>
+        <target state="new">{name} {version} by {publisher}</target>
+        <note>A row of the installed extensions: {name} the extension's name, {version} its version, {publisher} who made it.</note>
+      </trans-unit>
+      <trans-unit id="Enable">
+        <source>Enable {name}</source>
+        <target state="new">Enable {name}</target>
+        <note>What a screen reader hears of an extension's checkbox: {name} the extension's name.</note>
+      </trans-unit>
+      <trans-unit id="Uninstall">
+        <source>Uninstall</source>
+        <target state="new">Uninstall</target>
+        <note>Tip of the button that removes an installed extension.</note>
+      </trans-unit>
+      <trans-unit id="NoneInstalled">
+        <source>No extensions installed</source>
+        <target state="new">No extensions installed</target>
+        <note>Said in place of rows while no extension is installed.</note>
+      </trans-unit>
+      <trans-unit id="InstalledLabel">
+        <source>Installed extensions</source>
+        <target state="new">Installed extensions</target>
+        <note>Settings row label: Installed extensions (Extensions page).</note>
+      </trans-unit>
+      <trans-unit id="Keywords">
+        <source>extensions plugins add-ons install uninstall theme package pext</source>
+        <target state="new">extensions plugins add-ons install uninstall theme package pext</target>
+        <note>Words the Settings search finds the Extensions page by.</note>
+      </trans-unit>
+      <trans-unit id="Note">
+        <source>Installing, turning on or off and uninstalling take effect at once.</source>
+        <target state="new">Installing, turning on or off and uninstalling take effect at once.</target>
+        <note>Note under the installed extensions in Settings.</note>
+      </trans-unit>
+      <trans-unit id="InstallFromFile">
+        <source>Install from File…</source>
+        <target state="new">Install from File…</target>
+        <note>Button on Settings' Extensions page.</note>
+      </trans-unit>
+      <trans-unit id="InstallTitle">
+        <source>Install Extension</source>
+        <target state="new">Install Extension</target>
+        <note>Title of the file panel and of the question asked before an extension is installed.</note>
+      </trans-unit>
+      <trans-unit id="FileType">
+        <source>Passenger extensions</source>
+        <target state="new">Passenger extensions</target>
+        <note>The name of the .pext file type in the file panel.</note>
+      </trans-unit>
+      <trans-unit id="InstallAsked">
+        <source>Install {name} {version} by {publisher}? Passenger cannot check who made a package installed from a file.</source>
+        <target state="new">Install {name} {version} by {publisher}? Passenger cannot check who made a package installed from a file.</target>
+        <note>The question before installing: {name} the extension's name, {version} its version, {publisher} who it says made it.</note>
+      </trans-unit>
+      <trans-unit id="Install">
+        <source>Install</source>
+        <target state="new">Install</target>
+        <note>Button that agrees to install an extension.</note>
+      </trans-unit>
+      <trans-unit id="PersonsAlone">
+        <source>Only the person installs, turns on or off and uninstalls extensions.</source>
+        <target state="new">Only the person installs, turns on or off and uninstalls extensions.</target>
+        <note>Why an agent's input cannot change extensions.</note>
+      </trans-unit>
+      <trans-unit id="TooLarge">
+        <source>{file} is larger than an extension may be ({most}).</source>
+        <target state="new">{file} is larger than an extension may be ({most}).</target>
+        <note>{file} the package's path, {most} the size limit.</note>
+      </trans-unit>
+      <trans-unit id="EntryTooLarge">
+        <source>{file} holds a file larger than Passenger reads from an extension.</source>
+        <target state="new">{file} holds a file larger than Passenger reads from an extension.</target>
+        <note>{file} the package's path.</note>
+      </trans-unit>
+      <trans-unit id="NotAPackage">
+        <source>{file} is not a Passenger extension: it cannot be read.</source>
+        <target state="new">{file} is not a Passenger extension: it cannot be read.</target>
+        <note>{file} the package's path.</note>
+      </trans-unit>
+      <trans-unit id="Unread">
+        <source>{file} could not be read: {why}</source>
+        <target state="new">{file} could not be read: {why}</target>
+        <note>{file} the package's path, {why} the system's reason.</note>
+      </trans-unit>
+      <trans-unit id="NoManifest">
+        <source>{file} is not a Passenger extension: it has no {manifest}.</source>
+        <target state="new">{file} is not a Passenger extension: it has no {manifest}.</target>
+        <note>{file} the package's path, {manifest} the file name every extension has.</note>
+      </trans-unit>
+      <trans-unit id="BadId">
+        <source>{file} gives no usable id: an extension's id is publisher.name, in lower-case letters, digits and hyphens.</source>
+        <target state="new">{file} gives no usable id: an extension's id is publisher.name, in lower-case letters, digits and hyphens.</target>
+        <note>{file} the package's path.</note>
+      </trans-unit>
+      <trans-unit id="Incomplete">
+        <source>{file} has a manifest without a name, a publisher or a version Passenger can read.</source>
+        <target state="new">{file} has a manifest without a name, a publisher or a version Passenger can read.</target>
+        <note>{file} the package's path.</note>
+      </trans-unit>
+      <trans-unit id="NeedsNewer">
+        <source>{name} needs Passenger {version} or newer.</source>
+        <target state="new">{name} needs Passenger {version} or newer.</target>
+        <note>{name} the extension's name, {version} the oldest Passenger it runs in.</note>
+      </trans-unit>
+      <trans-unit id="NotSupportedYet">
+        <source>{name} contains more than themes and code color schemes, which this Passenger cannot install yet.</source>
+        <target state="new">{name} contains more than themes and code color schemes, which this Passenger cannot install yet.</target>
+        <note>{name} the extension's name.</note>
+      </trans-unit>
+      <trans-unit id="NothingIn">
+        <source>{name} contains no theme or code color scheme.</source>
+        <target state="new">{name} contains no theme or code color scheme.</target>
+        <note>{name} the extension's name.</note>
+      </trans-unit>
+      <trans-unit id="Twice">
+        <source>{file} has two themes named {name}.</source>
+        <target state="new">{file} has two themes named {name}.</target>
+        <note>{file} the package's path, {name} the name both themes give.</note>
+      </trans-unit>
+      <trans-unit id="LacksFile">
+        <source>{file} names {path} but does not contain it.</source>
+        <target state="new">{file} names {path} but does not contain it.</target>
+        <note>{file} the package's path, {path} the missing file's path inside it.</note>
+      </trans-unit>
+      <trans-unit id="VsCodeInTheme">
+        <source>The theme {name} builds on a VS Code theme, which an extension cannot.</source>
+        <target state="new">The theme {name} builds on a VS Code theme, which an extension cannot.</target>
+        <note>{name} the theme's name.</note>
+      </trans-unit>
+      <trans-unit id="ThemeGone">
+        <source>The theme {name} came with an extension that is no longer installed.</source>
+        <target state="new">The theme {name} came with an extension that is no longer installed.</target>
+        <note>{name} the theme's name.</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

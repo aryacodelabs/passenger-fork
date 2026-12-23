@@ -27,6 +27,9 @@ public enum ThemeSourceKind
 
     /// <summary>VS Code colour themes chosen from Open VSX, each kept as a theme laid over its base.</summary>
     OpenVsx,
+
+    /// <summary>The themes an installed extension brought, each kept as it was installed.</summary>
+    Extension,
 }
 
 /// <summary>A place themes and code colour schemes come from, by the words settings keep it under: a folder's full path,
@@ -55,12 +58,18 @@ public sealed partial record ThemeSource(ThemeSourceKind Kind, string Name)
     /// <summary>Passenger's themes repository.</summary>
     public static readonly ThemeSource Repository = new(ThemeSourceKind.GitHub, RepositoryName);
 
+    private const string ExtensionWord = "extension:";
+
+    /// <summary>The source of the themes the extension of an id installed.</summary>
+    public static ThemeSource OfExtension(string id) => new(ThemeSourceKind.Extension, ExtensionWord + id);
+
     /// <summary>How a person sees it named.</summary>
     public Words Shown => Kind switch
     {
         ThemeSourceKind.BuiltIn => Words.Verbatim(Own),
         ThemeSourceKind.Added => ThemeWords.AddedFromFile,
         ThemeSourceKind.OpenVsx => Words.Verbatim("Open VSX"),
+        ThemeSourceKind.Extension => Words.Verbatim(Name[ExtensionWord.Length..]),
         _ => Words.Verbatim(Name),
     };
 
@@ -146,6 +155,10 @@ public sealed partial record ThemeSource(ThemeSourceKind Kind, string Name)
         if (text == OpenVsx.Name)
         {
             return OpenVsx;
+        }
+        if (text.StartsWith(ExtensionWord, StringComparison.Ordinal) && Extensions.ExtensionIds.Is(text[ExtensionWord.Length..]))
+        {
+            return OfExtension(text[ExtensionWord.Length..]);
         }
         if (text.Length == 0)
         {
