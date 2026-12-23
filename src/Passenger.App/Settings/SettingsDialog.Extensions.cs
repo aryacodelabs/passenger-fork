@@ -73,10 +73,12 @@ public sealed partial class SettingsDialog
             return;
         }
         ConfirmDialog asked = new(ExtensionWords.InstallTitle,
-            ExtensionWords.InstallAsked(name: package.Name, version: package.Version, publisher: package.Publisher),
+            package.Code is null
+                ? ExtensionWords.InstallAsked(name: package.Name, version: package.Version, publisher: package.Publisher)
+                : ExtensionWords.InstallCodeAsked(name: package.Name, version: package.Version, publisher: package.Publisher),
             ExtensionWords.Install)
         {
-            Lasting = false,
+            Lasting = package.Code is not null,
             PersonsAlone = ExtensionWords.PersonsAlone,
         };
         if (!await asked.ShowDialog<bool>(this))

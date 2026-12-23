@@ -152,4 +152,32 @@
     <value>The theme's own</value>
     <comment>The File icons drop-down's first choice: the icons of the color theme in force.</comment>
   </data>
+  <data name="InstallCodeAsked" xml:space="preserve">
+    <value>Install {name} {version} by {publisher}? It contains code, which runs with your rights and can do anything you can on this computer. Install it only if you trust its publisher.</value>
+    <comment>The question before installing an extension that has code.</comment>
+  </data>
+  <data name="BadCode" xml:space="preserve">
+    <value>{file} has code or commands that are not written as an extension's must be.</value>
+    <comment>Why a package is not installed. {file} is the package's file name.</comment>
+  </data>
+  <data name="CodeNotKept" xml:space="preserve">
+    <value>The extension's code could not be written to or removed from {folder}: {why}</value>
+    <comment>{folder} is a folder path, {why} the system's reason.</comment>
+  </data>
+  <data name="NoHost" xml:space="preserve">
+    <value>This build has no extension host, so it can't run extension code.</value>
+    <comment>Why an extension's command is greyed.</comment>
+  </data>
+  <data name="HostStopped" xml:space="preserve">
+    <value>{name} did not finish: the extension stopped or did not answer.</value>
+    <comment>Status bar words. {name} is the command's title.</comment>
+  </data>
+  <data name="CommandFailed" xml:space="preserve">
+    <value>{name} failed: {why}</value>
+    <comment>Status bar words. {name} is the command's title, {why} the extension's own words.</comment>
+  </data>
+  <data name="BadEdits" xml:space="preserve">
+    <value>{name} asked for edits that do not fit the file, so none were applied.</value>
+    <comment>Status bar words. {name} is the command's title.</comment>
+  </data>
 </root>

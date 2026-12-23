@@ -26,8 +26,9 @@ stay as they are.
 
 ### 1. Extension code runs in its own process
 
-A new `Passenger.ExtensionHost` program runs an extension's .NET code and talks to the IDE over JSON-RPC on pipes
-(StreamJsonRpc, already used by the LSP client). One process per active extension.
+A `Passenger.ExtensionHost` program runs an extension's .NET code and talks to the IDE over its standard input and
+output, one JSON object a line, one request at a time (the wire is small enough to need no RPC library). One process per
+active extension.
 
 | | Out of process (chosen) | In process (`AssemblyLoadContext`) |
 |---|---|---|
@@ -102,13 +103,14 @@ Extensions are written in C# only; other languages are later scope.
 | `Passenger.Extensibility` | Private repository | The SDK an extension compiles against (phase 2). |
 | `Passenger.ExtensionHost` | Private repository | Loads one extension and speaks the protocol (phase 2). |
 
-Phase 2 has to settle how the public IDE starts a private host: the protocol is public, and the IDE must build and run
-without the host.
+The protocol is public (`src/Passenger.App/Extensions/Protocol/`) and the host compiles that same file. Installers carry
+the host beside the app, in `extension-host/`; a build from public source alone has none, and greys extension commands
+saying so. `PASSENGER_EXTENSION_HOST` names another host's assembly, for developing it.
 
 ## What is built
 
-- A package is a zip, `<anything>.pext`, with `passenger-extension.json` at its root. One with `main`, or any
-  contribution not listed here, is refused.
+- A package is a zip, `<anything>.pext`, with `passenger-extension.json` at its root. One with any contribution not
+  listed here, or another `engines.api` than `1`, is refused.
 - Settings › Extensions installs from a file (asking first), turns extensions on or off and uninstalls, at once. Only the
   person can, never an agent.
 
@@ -118,6 +120,15 @@ without the host.
 | `snippets` | `{"language": "csharp", "path"}`: a VS Code snippet file | Live templates: the prefix and Tab, or completion. One using `$TM_SELECTED_TEXT` is offered by Surround With too. |
 | `fileTemplates` | `{"name", "path", "declaresType"}`: a text file | Listed in New Item. `$name$` and `$namespace$` are filled in; the file's extension is the made file's. |
 | `iconThemes` | `{"id", "label", "path"}`, as a VS Code extension's manifest names them | Chosen under **File icons** on the Extensions page, over the color theme's own icons. |
+
+**Code.** `main` names the entry assembly, in a folder of the package; `commands` (`{"id", "title"}`) are what it does.
+Installing asks first, saying the code runs with the person's rights. The folder is unpacked under Passenger's state
+folder. Each command is in Tools and Find Action; it gets the shown file's text and selection, and its edits are applied
+as one step of undo, or not at all where the file changed meanwhile. A host that crashes, or takes over 30 seconds, is
+ended and the next command starts another.
+
+**Not built yet of code:** shortcuts, settings, the solution API, `menu`, `activation`, `permissions`, per-language
+titles, and putting the host into the installers.
 
 A snippet may be typed anywhere unless its entry says where: `"passenger.contexts": ["statement", "member", "type"]`.
 A shortcut Passenger or the person already uses stays theirs.

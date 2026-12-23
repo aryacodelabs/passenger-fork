@@ -103,10 +103,10 @@ public sealed class ExtensionsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_package_that_needs_more_than_themes_is_refused_and_installs_nothing()
+    public void A_package_that_needs_what_this_build_lacks_is_refused_and_installs_nothing()
     {
         string package = Package("code.pext", ("passenger-extension.json", """
-            {"id": "tester.code", "name": "Code", "version": "1.0.0", "publisher": "tester", "main": "bin/Code.dll"}
+            {"id": "tester.code", "name": "Code", "version": "1.0.0", "publisher": "tester", "contributes": {"toolWindows": []}}
             """));
         MainWindow window = Open();
         try
@@ -222,6 +222,55 @@ public sealed class ExtensionsTests : IDisposable
         {
             ExtensionContent.Use(new ExtensionsState());
             window.Close();
+        }
+    }
+
+    /// <summary>Needs the extension host, which is not this repository's: its path in the host's variable, and the sample
+    /// package's in PASSENGER_TEST_PEXT.</summary>
+    [AvaloniaFact]
+    public void An_extensions_command_edits_as_one_undo_step_and_its_host_may_be_killed()
+    {
+        string? package = Environment.GetEnvironmentVariable("PASSENGER_TEST_PEXT");
+        Assert.SkipUnless(ExtensionHosts.Present && File.Exists(package), "No extension host and sample package are named");
+        const string Id = "aryacodelabs.hello";
+        const string Command = "extension.aryacodelabs.hello.hello.upper";
+        string folder = TestFolders.Create("extensions-command-");
+        File.WriteAllText(Path.Combine(folder, "Notes.txt"), "text\n");
+        MainWindow window = Open();
+        try
+        {
+            window.OpenFolder(folder);
+            SettingsDialog dialog = window.ShowSettings();
+            Ui.Settle();
+            Task installing = dialog.InstallExtensionAsync(package!);
+            Ui.WaitFor(() => dialog.OwnedWindows.OfType<ConfirmDialog>().Any(d => d.IsVisible), "the question before installing");
+            Ui.Click(dialog.OwnedWindows.OfType<ConfirmDialog>().Single(d => d.IsVisible).GetVisualDescendants().OfType<Button>().Single(b => !b.IsDefault));
+            Ui.Await(installing, "the extension installed");
+            dialog.Close();
+            window.OpenFile("Notes.txt");
+            Ui.Settle();
+            string Text() => window.EditorArea.CodeEditor.Document.Snapshot.ToString();
+
+            Assert.Null(window.Actions.Run(Command));
+            Ui.WaitFor(() => Text() != "text\n", "the command's edit");
+            Ui.Run(window, EditorActions.Undo);
+            Assert.Equal("text\n", Text());
+
+            int host = ExtensionHosts.ProcessOf(Id) ?? throw new Xunit.Sdk.XunitException("No host is running");
+            using (System.Diagnostics.Process running = System.Diagnostics.Process.GetProcessById(host))
+            {
+                Passenger.Core.ChildProcesses.Kill(running);
+                Ui.WaitFor(() => ExtensionHosts.ProcessOf(Id) is null, "the killed host noticed");
+            }
+            Assert.Null(window.Actions.Run(Command));
+            Ui.WaitFor(() => Text() != "text\n", "the edit from a new host");
+        }
+        finally
+        {
+            ExtensionHosts.Stop(Id);
+            ExtensionContent.Use(new ExtensionsState());
+            window.Close();
+            TestFolders.Delete(folder);
         }
     }
 

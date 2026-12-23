@@ -46,6 +46,13 @@ public sealed class ActionRegistry(Func<ActionContext> context, Func<Keymap> key
         sorted = null;
     }
 
+    /// <summary>Takes out an action that came from outside the code (an extension's command).</summary>
+    public void Remove(string id)
+    {
+        byId.Remove(id);
+        sorted = null;
+    }
+
     /// <summary>An action added already, put in place of by what <paramref name="over"/> makes of it: one acting first on
     /// what a tool window chose, else as it did (a class diagram's type or member, then the editor's refactoring).</summary>
     public void Over(string id, Func<IdeAction, IdeAction> over)

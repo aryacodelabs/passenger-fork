@@ -572,7 +572,9 @@ pointer's "never" is a rule.
   wins; GUT's tests chosen by `GutRuns.Hook`; a stack shown through `ShownStack`, a tally `RunSummary.Tally`; an
   explicit test runs only where named (`TestController.Choice.Named`).
 - **Extensions** (this fork). A `.pext` is read only through `ExtensionPackage`, installed state changed only through
-  `ExtensionLibrary`; all of it is the person's alone. Data only: nothing in a package runs (`docs/extensions.md`).
+  `ExtensionLibrary`; all of it is the person's alone. A package's code runs only in the private extension host (`ExtensionHosts`, a process
+  per extension), never in the IDE; the wire is `Extensions/Protocol/ExtensionProtocol.cs`, compiled into both ends
+  (`docs/extensions.md`).
 - **The rest.** `Packages` is every package change's one path, one command of Undo and one Local History set over its
   own files (`LocalHistory.Over`, never `During`); `CentralWrites` under central package management, never dotnet add
   package; the versions a project is offered `OfferedVersions`, never a prerelease flag of one's own; a package a project is pinned to moves by its central version alone (`FolderPackages.MoveCentralAsync`); the

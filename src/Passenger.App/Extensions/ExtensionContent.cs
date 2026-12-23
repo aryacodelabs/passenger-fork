@@ -15,11 +15,19 @@ public sealed record ExtensionSnippet(string Abbreviation, string Description, [
 public sealed record ExtensionFileTemplate(string Name, string Extension, [property: VerbatimWords("the code a template writes")] string Text,
     bool DeclaresType);
 
-/// <summary>The templates of the extensions that are on, in force for every window of the process: read where completion
+/// <summary>A command of an extension that is on, with the assembly its host loads.</summary>
+public sealed record LoadedCommand(string Extension, string Id, string Title, string Assembly);
+
+/// <summary>The templates and commands of the extensions that are on, in force for every window of the process: read where completion
 /// and New Item ask, so a window follows a change with nothing to tell it.</summary>
 public static class ExtensionContent
 {
     private static volatile Content inForce = new([], []);
+
+    public static IReadOnlyList<LoadedCommand> Commands { get; private set; } = [];
+
+    /// <summary>The commands came to differ. Raised on the UI thread; a window lets go as it closes.</summary>
+    public static event Action? Changed;
 
     /// <summary>The file icon theme chosen of an extension's, with what reads each SVG it draws; null for none. UI thread.</summary>
     public static (VsCodeIconTheme Theme, Func<string, byte[]?> Svg)? Icons { get; private set; }
@@ -45,6 +53,13 @@ public static class ExtensionContent
             items.AddRange(extension.FileTemplates.Select(t => Item(id, extension.Publisher, t)));
         }
         inForce = new Content(live, items);
+        LoadedCommand[] commands = [.. installed.Where(e => e.Value is { Enabled: true, Main: not null }).OrderBy(e => e.Key, StringComparer.Ordinal)
+            .SelectMany(e => e.Value.Commands.Select(c => new LoadedCommand(e.Key, c.Id, c.Title, ExtensionLibrary.FileOf(e.Key, e.Value.Main!))))];
+        if (!commands.SequenceEqual(Commands))
+        {
+            Commands = commands;
+            Changed?.Invoke();
+        }
     }
 
     private static void UseIcons(ExtensionsState state)
