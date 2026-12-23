@@ -1,11 +1,18 @@
 using System.Text.Json;
 using Passenger.App.Theme;
 using Passenger.Core;
+using Passenger.ExtensionProtocol;
 
 namespace Passenger.App.Extensions;
 
 /// <summary>A theme or code colour scheme of a package, read and ready to keep, with the pictures it names.</summary>
 public sealed record PackagedTheme(string Name, bool Code, byte[] Bytes, IReadOnlyDictionary<string, byte[]> Images);
+
+/// <summary>A command of a package's code: what the manifest calls it and the words its menu item says.</summary>
+public sealed record ExtensionCommand(string Id, string Title);
+
+/// <summary>A package's code: its entry assembly's path, its commands, and every file kept beside the assembly.</summary>
+public sealed record PackagedCode(string Main, IReadOnlyList<ExtensionCommand> Commands, IReadOnlyDictionary<string, byte[]> Files);
 
 /// <summary>A file icon theme of a package: what the manifest calls it, where its JSON is, and that JSON with every SVG it
 /// draws.</summary>
@@ -15,11 +22,14 @@ public sealed record PackagedIconTheme(string Id, string Label, string Path, IRe
 /// read as data alone, nothing in it run; a package that needs more than this build does is refused, never half taken.</summary>
 public sealed record ExtensionPackage(string Id, string Name, string Version, string Publisher, string Description,
     IReadOnlyList<PackagedTheme> Themes, IReadOnlyList<ExtensionSnippet> Snippets, IReadOnlyList<ExtensionFileTemplate> FileTemplates,
-    IReadOnlyList<PackagedIconTheme> IconThemes)
+    IReadOnlyList<PackagedIconTheme> IconThemes, PackagedCode? Code = null)
 {
     public const string ManifestName = "passenger-extension.json";
 
     public const string Extension = ".pext";
+
+    /// <summary>The most a package's code may unpack to.</summary>
+    public const long MostCodeBytes = 128L << 20;
 
     /// <summary>The most a package may be on disk.</summary>
     public const long MostBytes = 64L << 20;
@@ -82,9 +92,10 @@ public sealed record ExtensionPackage(string Id, string Name, string Version, st
                 return (null, ExtensionWords.NeedsNewer(name: name, version: least.ToString()));
             }
         }
-        // Code and every other kind of contribution wait for a later Passenger.
+        // Every other kind of contribution waits for a later Passenger.
         IReadOnlyList<JsonProperty> contributes = JsonMembers.Properties(root, "contributes");
-        if (JsonMembers.Value(root, "main") is not null || contributes.Any(c => c.Name is not ("themes" or "codeColours" or "snippets" or "fileTemplates" or "iconThemes")))
+        if (JsonMembers.Text(JsonMembers.Object(root, "engines"), "api") is { } api && api != Wire.Api
+            || contributes.Any(c => c.Name is not ("themes" or "codeColours" or "snippets" or "fileTemplates" or "iconThemes" or "commands")))
         {
             return (null, ExtensionWords.NotSupportedYet(name));
         }
@@ -120,8 +131,13 @@ public sealed record ExtensionPackage(string Id, string Name, string Version, st
         {
             return (null, uniconed);
         }
-        return themes.Count + snippets.Count + templates.Count + icons.Count == 0 ? (null, ExtensionWords.NothingIn(name))
-            : (new ExtensionPackage(id, name, version!, publisher, JsonMembers.Text(root, "description") ?? string.Empty, themes, snippets, templates, icons), null);
+        (PackagedCode? program, Words? uncoded) = ReadCode(file, root, zip);
+        if (uncoded is not null)
+        {
+            return (null, uncoded);
+        }
+        return themes.Count + snippets.Count + templates.Count + icons.Count + (program?.Commands.Count ?? 0) == 0 ? (null, ExtensionWords.NothingIn(name))
+            : (new ExtensionPackage(id, name, version!, publisher, JsonMembers.Text(root, "description") ?? string.Empty, themes, snippets, templates, icons, program), null);
     }
 
     /// <summary>The snippets of every file the manifest names: C#'s alone, Passenger typing no other language's by an
@@ -178,6 +194,56 @@ public sealed record ExtensionPackage(string Id, string Name, string Version, st
                 JsonMembers.Value(item, "declaresType") is { ValueKind: JsonValueKind.True }));
         }
         return (templates, null);
+    }
+
+    /// <summary>The code <c>main</c> names with the commands it contributes: every file of the folder it is in. Neither
+    /// without the other.</summary>
+    private static (PackagedCode?, Words?) ReadCode(string file, JsonElement root, ZipEntries zip)
+    {
+        string? main = JsonMembers.Text(root, "main");
+        IReadOnlyList<JsonElement> contributed = JsonMembers.Items(JsonMembers.Object(root, "contributes"), "commands");
+        if (main is null && contributed.Count == 0)
+        {
+            return (null, null);
+        }
+        if (main is null || !main.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || !Safe(main) || main.LastIndexOf('/') <= 0)
+        {
+            return (null, ExtensionWords.BadCode(file));
+        }
+        List<ExtensionCommand> commands = [];
+        foreach (JsonElement item in contributed)
+        {
+            string? id = JsonMembers.Text(item, "id");
+            string? title = JsonMembers.Text(item, "title");
+            if (id is not { Length: > 0 and <= 100 } || !id.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-')
+                || string.IsNullOrWhiteSpace(title) || title.Any(char.IsControl) || commands.Any(c => c.Id == id))
+            {
+                return (null, ExtensionWords.BadCode(file));
+            }
+            commands.Add(new ExtensionCommand(id, title));
+        }
+        if (zip.Entry(main) is null)
+        {
+            return (null, ExtensionWords.LacksFile(file: file, path: main));
+        }
+        string folder = main[..(main.LastIndexOf('/') + 1)];
+        Dictionary<string, byte[]> files = new(StringComparer.OrdinalIgnoreCase);
+        long left = MostCodeBytes;
+        foreach (ZipEntry entry in zip.Entries.Where(e => e.Path.StartsWith(folder, StringComparison.Ordinal) && e.Name.Length > 0))
+        {
+            if (!Safe(entry.Path))
+            {
+                return (null, ExtensionWords.BadCode(file));
+            }
+            byte[] bytes = entry.Bytes(left);
+            left -= bytes.Length;
+            files[entry.Path] = bytes;
+        }
+        return (new PackagedCode(main, commands, files), null);
+
+        // A path that stays inside the folder it is unpacked to, on every system.
+        static bool Safe(string path) => path.Split('/').All(part => part.Length > 0 && part is not ("." or "..")
+            && part.IndexOfAny(['\\', ':']) < 0);
     }
 
     /// <summary>The file icon themes the manifest contributes, as a VS Code extension's manifest names them, read as one is.</summary>

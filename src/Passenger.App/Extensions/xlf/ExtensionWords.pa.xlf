@@ -177,6 +177,41 @@
         <target state="new">The theme's own</target>
         <note>The File icons drop-down's first choice: the icons of the color theme in force.</note>
       </trans-unit>
+      <trans-unit id="InstallCodeAsked">
+        <source>Install {name} {version} by {publisher}? It contains code, which runs with your rights and can do anything you can on this computer. Install it only if you trust its publisher.</source>
+        <target state="new">Install {name} {version} by {publisher}? It contains code, which runs with your rights and can do anything you can on this computer. Install it only if you trust its publisher.</target>
+        <note>The question before installing an extension that has code.</note>
+      </trans-unit>
+      <trans-unit id="BadCode">
+        <source>{file} has code or commands that are not written as an extension's must be.</source>
+        <target state="new">{file} has code or commands that are not written as an extension's must be.</target>
+        <note>Why a package is not installed. {file} is the package's file name.</note>
+      </trans-unit>
+      <trans-unit id="CodeNotKept">
+        <source>The extension's code could not be written to or removed from {folder}: {why}</source>
+        <target state="new">The extension's code could not be written to or removed from {folder}: {why}</target>
+        <note>{folder} is a folder path, {why} the system's reason.</note>
+      </trans-unit>
+      <trans-unit id="NoHost">
+        <source>This build has no extension host, so it can't run extension code.</source>
+        <target state="new">This build has no extension host, so it can't run extension code.</target>
+        <note>Why an extension's command is greyed.</note>
+      </trans-unit>
+      <trans-unit id="HostStopped">
+        <source>{name} did not finish: the extension stopped or did not answer.</source>
+        <target state="new">{name} did not finish: the extension stopped or did not answer.</target>
+        <note>Status bar words. {name} is the command's title.</note>
+      </trans-unit>
+      <trans-unit id="CommandFailed">
+        <source>{name} failed: {why}</source>
+        <target state="new">{name} failed: {why}</target>
+        <note>Status bar words. {name} is the command's title, {why} the extension's own words.</note>
+      </trans-unit>
+      <trans-unit id="BadEdits">
+        <source>{name} asked for edits that do not fit the file, so none were applied.</source>
+        <target state="new">{name} asked for edits that do not fit the file, so none were applied.</target>
+        <note>Status bar words. {name} is the command's title.</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

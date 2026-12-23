@@ -16,6 +16,11 @@ public sealed record InstalledExtension(string Name, string Version, string Publ
     public IReadOnlyList<ExtensionFileTemplate> FileTemplates { get; init; } = [];
 
     public IReadOnlyList<ExtensionIconTheme> IconThemes { get; init; } = [];
+
+    /// <summary>Its code's entry assembly, among the files it was unpacked to; null for one of data alone.</summary>
+    public string? Main { get; init; }
+
+    public IReadOnlyList<ExtensionCommand> Commands { get; init; } = [];
 }
 
 /// <summary>The extensions the person installed, in the store's extensions.json, by their ids, every window alike.</summary>
@@ -42,6 +47,7 @@ public sealed record ExtensionsState : IStateDocument<ExtensionsState>
                 Snippets = e.Value.Snippets?.Where(s => s is { Abbreviation: not null, Description: not null, Text: not null, Variables: not null }).ToArray() ?? [],
                 FileTemplates = e.Value.FileTemplates?.Where(t => t is { Name: not null, Extension: not null, Text: not null }).ToArray() ?? [],
                 IconThemes = e.Value.IconThemes?.Where(i => i is { Id: not null, Label: not null, Path: not null }).ToArray() ?? [],
+                Commands = e.Value.Commands?.Where(c => c is { Id: not null, Title: not null }).ToArray() ?? [],
             }, StringComparer.Ordinal),
     };
 }
