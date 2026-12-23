@@ -55,7 +55,7 @@ public static partial class ItemKinds
     /// <summary>Passenger's own templates a folder takes: those of its language, and a kind's own only where its project's
     /// kind puts it first.</summary>
     private static List<ProjectTemplate> Own(ItemTarget target) =>
-        [.. OwnTemplates.All.Where(t => Fits(t, target.Language) && (!t.Own!.OfKind || FirstPlace(target, t) < int.MaxValue))];
+        [.. OwnTemplates.All.Concat(Extensions.ExtensionContent.Items).Where(t => Fits(t, target.Language) && (!t.Own!.OfKind || FirstPlace(target, t) < int.MaxValue))];
 
     /// <summary>Why New Item and Add's New make no template of dotnet new's in a folder not trusted, whose project dotnet new
     /// evaluates there (its dry run as its Create); null for Passenger's own, which write text alone, and in a folder trusted.</summary>

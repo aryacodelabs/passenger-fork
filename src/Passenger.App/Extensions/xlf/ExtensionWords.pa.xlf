@@ -157,6 +157,26 @@
         <target state="new">The theme {name} came with an extension that is no longer installed.</target>
         <note>{name} the theme's name.</note>
       </trans-unit>
+      <trans-unit id="BadSnippets">
+        <source>{file} has a snippet file that can't be read: {path}</source>
+        <target state="new">{file} has a snippet file that can't be read: {path}</target>
+        <note>Why a package is not installed. {file} is the package's file name, {path} a file inside it.</note>
+      </trans-unit>
+      <trans-unit id="BadFileTemplate">
+        <source>{file} has a file template without a name or a file extension: {path}</source>
+        <target state="new">{file} has a file template without a name or a file extension: {path}</target>
+        <note>Why a package is not installed. {file} is the package's file name, {path} a file inside it.</note>
+      </trans-unit>
+      <trans-unit id="FileIcons">
+        <source>File icons</source>
+        <target state="new">File icons</target>
+        <note>Label of the drop-down on the Extensions page choosing which icons files and folders are drawn with.</note>
+      </trans-unit>
+      <trans-unit id="ThemesOwnIcons">
+        <source>The theme's own</source>
+        <target state="new">The theme's own</target>
+        <note>The File icons drop-down's first choice: the icons of the color theme in force.</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

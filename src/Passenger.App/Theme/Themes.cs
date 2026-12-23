@@ -407,7 +407,8 @@ public static class Themes
     {
         // Made before those in force go; the scheme after the theme, so it wins; the theme's icons with them.
         ResourceDictionary[] next = [.. ((ThemeFile?[])[theme, scheme]).OfType<ThemeFile>().Select(ThemeResources.Dictionary),
-            .. ((ResourceDictionary?[])[theme is null ? null : ThemeIcons.Dictionary(theme, beside)]).OfType<ResourceDictionary>()];
+            .. ((ResourceDictionary?[])[theme is null ? null : ThemeIcons.Dictionary(theme, beside),
+                Extensions.ExtensionContent.Icons is { } icons ? ThemeIcons.Dictionary(icons.Theme, icons.Svg) : null]).OfType<ResourceDictionary>()];
         IList<IResourceProvider> merged = app.Resources.MergedDictionaries;
         foreach (IResourceProvider was in laid)
         {

@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -7,6 +8,8 @@ using Avalonia.VisualTree;
 using Passenger.App;
 using Passenger.App.Extensions;
 using Passenger.App.Settings;
+using Passenger.App.Templates;
+using Passenger.App.Theme;
 using Passenger.Editor;
 
 namespace Passenger.Tests;
@@ -121,6 +124,108 @@ public sealed class ExtensionsTests : IDisposable
             window.Close();
         }
     }
+
+    [AvaloniaFact]
+    public void An_extensions_snippet_types_and_its_file_template_makes_a_file()
+    {
+        string id = $"tester.templates-{Guid.NewGuid():N}";
+        string package = Package("templates.pext",
+            ("passenger-extension.json", $$$"""
+                {"id": "{{{id}}}", "name": "Templates", "version": "1.0.0", "publisher": "tester",
+                 "contributes": {"snippets": [{"language": "csharp", "path": "snippets.json"}],
+                                 "fileTemplates": [{"name": "Handler", "path": "templates/handler.cs", "declaresType": true}]}}
+                """),
+            ("snippets.json", """
+                {"Log": {"prefix": "extlog", "body": ["Log(\"${1:message}\", \\$0);$0"], "passenger.contexts": ["statement"]}}
+                """),
+            ("templates/handler.cs", "namespace $namespace$;\n\npublic class $name$;\n"));
+        string folder = TestFolders.Create("extensions-code-");
+        File.WriteAllText(Path.Combine(folder, "App.csproj"), TestProjects.Console());
+        File.WriteAllText(Path.Combine(folder, "Program.cs"), "\n");
+        MainWindow window = Open();
+        window.OpenFolder(folder);
+        Ui.WaitFor(() => window.CSharpService is { IsReady: true }, "the language server to load the project", TimeSpan.FromMinutes(3));
+        try
+        {
+            SettingsDialog dialog = window.ShowSettings();
+            Ui.Settle();
+            Task installing = dialog.InstallExtensionAsync(package);
+            Ui.WaitFor(() => dialog.OwnedWindows.OfType<ConfirmDialog>().Any(d => d.IsVisible), "the question before installing");
+            Ui.Click(dialog.OwnedWindows.OfType<ConfirmDialog>().Single(d => d.IsVisible).GetVisualDescendants().OfType<Button>().Single(b => b.IsDefault));
+            Ui.Await(installing, "the extension installed");
+            dialog.Close();
+            Ui.Settle();
+
+            window.OpenFile("Program.cs");
+            Ui.Settle();
+            window.KeyTextInput("extlog");
+            Ui.Settle();
+            Ui.Press(window, "ESCAPE");
+            Ui.Press(window, "TAB");
+            Assert.StartsWith("Log(\"message\", $0);", window.EditorArea.CodeEditor.Document.Snapshot.ToString(), StringComparison.Ordinal);
+
+            Ui.Run(window, AppActions.NewItem);
+            Ui.WaitFor(() => window.OwnedWindows.OfType<NewItemDialog>().Any(d => d.IsVisible), "New Item to open");
+            NewItemDialog item = window.OwnedWindows.OfType<NewItemDialog>().Single(d => d.IsVisible);
+            Ui.WaitFor(() => item.TemplatesRead.IsCompleted, "the templates to be read", TimeSpan.FromMinutes(3));
+            Ui.Click(item.Row($"{id}/Handler") ?? throw new Xunit.Sdk.XunitException("New Item does not list the extension's file template"));
+            item.ItemName = "Order";
+            Ui.Settle();
+            Ui.Click(item.CreateButton);
+            string made = Path.Combine(folder, "Order.cs");
+            Ui.WaitFor(() => File.Exists(made), "the file made from the extension's template");
+            Assert.Contains("public class Order;", File.ReadAllText(made), StringComparison.Ordinal);
+        }
+        finally
+        {
+            ExtensionContent.Use(new ExtensionsState());
+            window.Close();
+            TestFolders.Delete(folder);
+        }
+    }
+
+    [AvaloniaFact]
+    public void An_extensions_icon_theme_is_chosen_on_its_page_and_goes_with_it()
+    {
+        string id = $"tester.icons-{Guid.NewGuid():N}";
+        string package = Package("icons.pext",
+            ("passenger-extension.json", $$$"""
+                {"id": "{{{id}}}", "name": "Icons", "version": "1.0.0", "publisher": "tester",
+                 "contributes": {"iconThemes": [{"id": "plain", "label": "Plain test icons", "path": "icons/theme.json"}]}}
+                """),
+            ("icons/theme.json", """{"iconDefinitions": {"f": {"iconPath": "./file.svg"}}, "file": "f"}"""),
+            ("icons/file.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#c0306a"/></svg>"""));
+        MainWindow window = Open();
+        try
+        {
+            SettingsDialog dialog = window.ShowSettings();
+            Ui.Settle();
+            Task installing = dialog.InstallExtensionAsync(package);
+            Ui.WaitFor(() => dialog.OwnedWindows.OfType<ConfirmDialog>().Any(d => d.IsVisible), "the question before installing");
+            Ui.Click(dialog.OwnedWindows.OfType<ConfirmDialog>().Single(d => d.IsVisible).GetVisualDescendants().OfType<Button>().Single(b => b.IsDefault));
+            Ui.Await(installing, "the extension installed");
+            Ui.Settle();
+            Assert.False(HasIcons(window), "An icon theme is drawn before it was chosen");
+
+            dialog.FileIconsBox.SelectedIndex = 1;
+            Ui.Settle();
+            Assert.True(HasIcons(window), "The chosen icon theme is not laid");
+
+            dialog.Page = SettingsDialog.ExtensionsPage;
+            Ui.Settle();
+            Ui.Click(Assert.Single(dialog.Extensions.Rows).Uninstall);
+            Ui.Settle();
+            Assert.False(HasIcons(window), "Uninstalling left the icon theme laid");
+            dialog.Close();
+        }
+        finally
+        {
+            ExtensionContent.Use(new ExtensionsState());
+            window.Close();
+        }
+    }
+
+    private static bool HasIcons(MainWindow window) => window.TryFindResource(IconThemeIcons.Key, ThemeVariant.Dark, out _);
 
     private MainWindow Open()
     {

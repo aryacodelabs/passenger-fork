@@ -282,7 +282,7 @@ public sealed class TemplateSet
 {
     public TemplateSet(IReadOnlyList<LiveTemplate> live, IReadOnlyList<PostfixTemplate> postfix, bool postfixInCompletion = true)
     {
-        All = live;
+        own = live;
         Postfix = postfix;
         PostfixInCompletion = postfixInCompletion;
     }
@@ -295,8 +295,12 @@ public sealed class TemplateSet
         settings.PostfixCompletion ? [.. PostfixTemplates.All.Where(t => settings.PostfixTemplates.GetValueOrDefault(t.Name, true))] : [],
         settings.PostfixInCompletion);
 
-    /// <summary>Every live and surround template, those turned off too.</summary>
-    public IReadOnlyList<LiveTemplate> All { get; }
+    private readonly IReadOnlyList<LiveTemplate> own;
+
+    /// <summary>Every live and surround template, those turned off too; an extension's where no other has its shortcut.</summary>
+    public IReadOnlyList<LiveTemplate> All =>
+        Extensions.ExtensionContent.Templates is not { Count: > 0 } added ? own
+            : [.. own, .. added.Where(a => own.All(t => t.Abbreviation != a.Abbreviation))];
 
     /// <summary>The postfix templates turned on.</summary>
     public IReadOnlyList<PostfixTemplate> Postfix { get; }
